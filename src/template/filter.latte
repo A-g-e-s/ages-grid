@@ -11,7 +11,7 @@
                     {input $fromName, class => $gs->filterDateInput(), title => 'Od', onchange => 'this.form.requestSubmit()'}
                     {input $toName, class => $gs->filterDateInput(), title => 'Do', onchange => 'this.form.requestSubmit()'}
                 </div>
-            {elseif $column instanceof Ages\Grid\Column\ColumnBoolean || $column instanceof Ages\Grid\Column\ColumnEnum}
+            {elseif $column->getFilterOptions() !== null || $column instanceof Ages\Grid\Column\ColumnBoolean || $column instanceof Ages\Grid\Column\ColumnEnum}
                 {input $column->getAlphaNumericName(), class => $gs->filterInput(), onchange => 'this.form.requestSubmit()'}
             {else}
                 {input $column->getAlphaNumericName(), class => $gs->filterInput(), autocomplete => 'off'}

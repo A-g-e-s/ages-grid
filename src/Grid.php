@@ -192,6 +192,13 @@ final class Grid extends UI\Control
             $value = (string)$rawValue;
             $column = $this->collection->getColumnByName($key);
 
+            if ($column?->getFilterOptions() !== null) {
+                if (array_key_exists($value, $column->getFilterOptions())) {
+                    $data = $data->findBy([$column->getFilterKey() => $value]);
+                }
+                continue;
+            }
+
             if ($column instanceof ColumnBoolean) {
                 $data = $data->findBy([$key => $value === '1']);
                 continue;
@@ -581,6 +588,9 @@ final class Grid extends UI\Control
                             $toCtrl->setDefaultValue($toDefault);
                         }
                         continue;
+                    } elseif ($column->getFilterOptions() !== null) {
+                        $ctrl = $form->addSelect($name, $label, $column->getFilterOptions())
+                            ->setPrompt('Vše');
                     } elseif ($column instanceof ColumnBoolean) {
                         $ctrl = $form->addSelect($name, $label, ['1' => 'Ano', '0' => 'Ne'])
                             ->setPrompt('Vše');

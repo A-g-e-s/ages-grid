@@ -23,6 +23,9 @@ abstract class Column
     protected string $classes = '';
     protected bool $filterable = false;
     protected bool $sortable = false;
+    /** @var array<int|string, string>|null */
+    private ?array $filterOptions = null;
+    private ?string $filterKey = null;
     private bool $ajax = true;
     private string $align;
     private string $label;
@@ -306,6 +309,30 @@ abstract class Column
     {
         $this->filterable = true;
         return $this;
+    }
+
+    /**
+     * Filter as a select with the given options (value => label) and exact match. The value is matched against
+     * $filterKey (e.g. a relation 'language' for a function column), default the column name.
+     *
+     * @param array<int|string, string> $options
+     */
+    public function setFilterSelect(array $options, ?string $filterKey = null): static
+    {
+        $this->filterOptions = $options;
+        $this->filterKey = $filterKey;
+        return $this->setFilterable();
+    }
+
+    /** @return array<int|string, string>|null */
+    public function getFilterOptions(): ?array
+    {
+        return $this->filterOptions;
+    }
+
+    public function getFilterKey(): string
+    {
+        return $this->filterKey ?? $this->name;
     }
 
     public function isLink(): bool
