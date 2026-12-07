@@ -3,7 +3,7 @@
 {foreach $collection as $column}
     {varType Ages\Grid\Column\Column $column}
     <td n:class="$gs->summaryColumn(), $column->getClasses()">
-        {if ($column instanceof Ages\Grid\Column\ColumnNumber) && $column->hasSummary()}{$column->summary($data)}{/if}
+        {if ($column instanceof Ages\Grid\Column\ColumnNumber) && $column->hasSummary() && !($collapsedColumns[$column->getAlphaNumericName()] ?? false)}{$column->summary($data)}{/if}
     </td>
 {/foreach}
 {if $actionColumn}

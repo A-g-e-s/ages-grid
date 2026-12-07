@@ -22,13 +22,13 @@
                 <thead>
                 {* Head row *}
                 <tr n:snippet="head" n:class="$gs->headRow()">
-                    {include head.latte collection => $collection, actionColumn => $actionColumn, showFilter => $showFilter, gs => $gs}
+                    {include head.latte collection => $collection, actionColumn => $actionColumn, showFilter => $showFilter, gs => $gs, collapsedColumns => $collapsedColumns}
                 </tr>
 
                 {* Filter row *}
                 {if $showFilter}
                     <tr n:snippet="filter" n:class="$gs->filterRow()">
-                        {include filter.latte collection => $collection, actionColumn => $actionColumn, showFilter => $showFilter, gs => $gs}
+                        {include filter.latte collection => $collection, actionColumn => $actionColumn, showFilter => $showFilter, gs => $gs, collapsedColumns => $collapsedColumns}
                     </tr>
                 {/if}
                 </thead>
@@ -40,9 +40,13 @@
                     <tr n:snippet="data-{$line->getPersistedId()}" n:class="$gs->bodyRow(), $hoverable ? $gs->bodyRowHover()">
                         {foreach $collection as $column}
                             {varType Ages\Grid\Column\Column $column}
-                            <td n:class="$gs->bodyColumn(), $column->getClasses()">
-                                {include sprintf('column/%s', $column->getTemplate()) column => $column, line => $line, gs => $gs}
-                            </td>
+                            {if $collapsedColumns[$column->getAlphaNumericName()] ?? false}
+                                <td n:class="$gs->bodyColumn(), 'w-px'"></td>
+                            {else}
+                                <td n:class="$gs->bodyColumn(), $column->getClasses()">
+                                    {include sprintf('column/%s', $column->getTemplate()) column => $column, line => $line, gs => $gs}
+                                </td>
+                            {/if}
                             {last}
                                 {if $actionColumn}
                                     <td n:class="$gs->bodyColumn()">{include action.latte actions => $actions, column => $column, line => $line, gs => $gs}</td>
@@ -58,7 +62,7 @@
                     {* Summary row *}
                     {if $collection->showSummaryRow()}
                         <tr n:snippet="summary" n:class="$gs->summaryRow()">
-                            {include summary.latte collection => $collection, actionColumn => $actionColumn, gs => $gs}
+                            {include summary.latte collection => $collection, actionColumn => $actionColumn, gs => $gs, collapsedColumns => $collapsedColumns}
                         </tr>
                     {/if}
                     </tfoot>

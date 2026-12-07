@@ -36,6 +36,8 @@ abstract class Column
     private array $linkParam = [];
     private string $template = 'default.latte';
     private string $width = WidthClasses::Default->value;
+    private bool $collapsible = false;
+    private bool $collapsedByDefault = true;
 
     private bool $manyToMany = false;
     private string|int $manyToManyValue = '';
@@ -187,6 +189,30 @@ abstract class Column
     public function getWidth(): string
     {
         return $this->width;
+    }
+
+    /**
+     * Sbalitelný sloupec – zůstává v gridu, ale sbalený má v záhlaví jen „+“ a prázdné buňky.
+     * Klik na „+“ / „−“ ho rozbalí / sbalí (stav je v URL gridu, drží se s řazením a filtrem).
+     * Sloupec s použitým filtrem se ukazuje vždy rozbalený.
+     *
+     * @param bool $collapsed výchozí stav – true = sbalený
+     */
+    public function setCollapsible(bool $collapsed = true): static
+    {
+        $this->collapsible = true;
+        $this->collapsedByDefault = $collapsed;
+        return $this;
+    }
+
+    public function isCollapsible(): bool
+    {
+        return $this->collapsible;
+    }
+
+    public function isCollapsedByDefault(): bool
+    {
+        return $this->collapsible && $this->collapsedByDefault;
     }
 
     public function setWidth(WidthClasses $width): static

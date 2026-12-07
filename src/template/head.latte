@@ -3,13 +3,25 @@
 {varType bool $showFilter}
 {foreach $collection as $column}
     {varType Ages\Grid\Column\Column $column}
-    <th n:class="$showFilter ? $gs->headColumnWithFilter() : $gs->headColumn(), $column->getWidth(), $column->getAlign()">
-        {if $column->isSortable()}
-            <a n:href="sort!, $column->getName()" data-naja-history="off" n:class="$gs->headLink()">{$column->getLabel()}</a>
-        {else}
-            {$column->getLabel()}
-        {/if}
-    </th>
+    {if $collapsedColumns[$column->getAlphaNumericName()] ?? false}
+        {* sbalený sloupec: jen „+“, název v title *}
+        <th n:class="$showFilter ? $gs->headColumnWithFilter() : $gs->headColumn(), 'w-px text-center'">
+            <a n:href="toggleColumn!, $column->getAlphaNumericName()" data-naja-history="off" n:class="$gs->headLink(), 'inline-block px-1 font-bold'"
+               title="Zobrazit sloupec {$column->getLabel()}">+</a>
+        </th>
+    {else}
+        <th n:class="$showFilter ? $gs->headColumnWithFilter() : $gs->headColumn(), $column->getWidth(), $column->getAlign()">
+            {if $column->isSortable()}
+                <a n:href="sort!, $column->getName()" data-naja-history="off" n:class="$gs->headLink()">{$column->getLabel()}</a>
+            {else}
+                {$column->getLabel()}
+            {/if}
+            {if $column->isCollapsible()}
+                <a n:href="toggleColumn!, $column->getAlphaNumericName()" data-naja-history="off" n:class="$gs->headLink(), 'ml-1 px-1 font-bold'"
+                   title="Sbalit sloupec">−</a>
+            {/if}
+        </th>
+    {/if}
 {/foreach}
 {if $actionColumn}
     <th n:class="$showFilter ? $gs->headColumnWithFilter() : $gs->headColumn()">{$gs->actionColumnName()}</th>

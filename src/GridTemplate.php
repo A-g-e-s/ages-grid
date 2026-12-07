@@ -47,5 +47,7 @@ class GridTemplate extends Template
 
     public bool $export;
     public GridStyleInterface $gs;
+    /** @var array<string, true> sbalené sloupce (alfanumerický název) – buňky se vykreslí prázdné */
+    public array $collapsedColumns = [];
 
 }

@@ -52,6 +52,9 @@ final class Grid extends UI\Control
     /** @var array<string, mixed> */
     #[Persistent]
     public array $appliedFilter = [];
+    /** @var list<string> sbalitelné sloupce (alfanumerický název) přepnuté proti výchozímu stavu */
+    #[Persistent]
+    public array $toggledColumns = [];
     /**
      * @var array|callable[]
      */
@@ -111,6 +114,38 @@ final class Grid extends UI\Control
         }
         $this->columnSort = $column;
         $this->redrawControl('grid');
+    }
+
+    /** Rozbalí / sbalí sbalitelný sloupec. */
+    public function handleToggleColumn(string $column): void
+    {
+        $target = $this->collection->getColumnByAlphanumericName($column);
+        if ($target !== null && $target->isCollapsible()) {
+            $toggled = array_values(array_filter($this->toggledColumns, is_string(...)));
+            $this->toggledColumns = in_array($column, $toggled, true)
+                ? array_values(array_diff($toggled, [$column]))
+                : [...$toggled, $column];
+        }
+        $this->redrawControl('grid');
+    }
+
+    /** Sloupec se má vykreslit sbalený (jen „+“ v záhlaví, prázdné buňky). */
+    public function isColumnCollapsed(Column $column): bool
+    {
+        if (!$column->isCollapsible() || $this->hasAppliedFilter($column)) {
+            return false;
+        }
+        return $column->isCollapsedByDefault() !== in_array($column->getAlphaNumericName(), $this->toggledColumns, true);
+    }
+
+    private function hasAppliedFilter(Column $column): bool
+    {
+        foreach (['', '_from', '_to'] as $suffix) {
+            if (array_key_exists($column->getName() . $suffix, $this->appliedFilter)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function handleExport(): void
@@ -284,6 +319,13 @@ final class Grid extends UI\Control
             $this->template->showFilter = $this->collection->showFilterRow();
             $this->template->hoverable = $this->hoverable;
             $this->template->export = $this->export;
+            $collapsed = [];
+            foreach ($this->collection as $column) {
+                if ($this->isColumnCollapsed($column)) {
+                    $collapsed[$column->getAlphaNumericName()] = true;
+                }
+            }
+            $this->template->collapsedColumns = $collapsed;
         }
         $this->template->render();
     }

@@ -79,6 +79,20 @@ Každý `addColumn*()` vrací instanci sloupce, na níž lze řetězit fluent me
                            // parametr odkazu (data=true → z entity)
 ->setManyToMany(key, value, name)  // navigace přes ManyHasMany relaci
 ->setPrefix(string)        // prefix před hodnotou (např. '#')
+->setCollapsible(bool $collapsed = true)
+                           // sbalitelný sloupec (viz níže)
+```
+
+#### Sbalitelný sloupec
+
+Sloupec, který je potřeba jen občas: zůstává v gridu, ale sbalený má v záhlaví jen **+** (název je v title)
+a prázdné úzké buňky. Klik na **+** ho rozbalí, **−** u názvu ho zase sbalí. Stav drží persistentní
+parametr gridu `toggledColumns` (v URL jako řazení a filtr). Sloupec s použitým filtrem je vždy rozbalený,
+export do Excelu obsahuje i sbalené sloupce.
+
+```php
+$grid->addColumnString('ean', 'EAN')->sortAndFilter()->setCollapsible();        // výchozí sbalený
+$grid->addColumnString('note', 'Poznámka')->setCollapsible(collapsed: false);   // výchozí rozbalený, jde sbalit
 ```
 
 ### `addColumnString`

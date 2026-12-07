@@ -2,8 +2,9 @@
 {varType Ages\Grid\Styles\GridStyleInterface $gs}
 {foreach $collection as $column}
     {varType Ages\Grid\Column\Column $column}
-    <th n:class="$gs->filterColumn(), $column->getWidth(), $column->getAlign()">
-        {if $column->isFilterable()}
+    {var $collapsed = $collapsedColumns[$column->getAlphaNumericName()] ?? false}
+    <th n:class="$gs->filterColumn(), $collapsed ? 'w-px' : $column->getWidth(), $column->getAlign()">
+        {if $column->isFilterable() && !$collapsed}
             {if $column instanceof Ages\Grid\Column\ColumnDate && $column->isDateRangeFilter()}
                 {var $fromName = $column->getAlphaNumericName() . '_from'}
                 {var $toName = $column->getAlphaNumericName() . '_to'}
