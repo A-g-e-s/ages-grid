@@ -10,7 +10,7 @@
                title="Zobrazit sloupec {$column->getLabel()}">+</a>
         </th>
     {else}
-        <th n:class="$showFilter ? $gs->headColumnWithFilter() : $gs->headColumn(), $column->getWidth(), $column->getAlign()">
+        <th n:class="$showFilter ? $gs->headColumnWithFilter() : $gs->headColumn(), $column->getWidth(), $column->getAlign(), $column->isCollapsible() ? 'whitespace-nowrap'">
             {if $column->isSortable()}
                 <a n:href="sort!, $column->getName()" data-naja-history="off" n:class="$gs->headLink()">{$column->getLabel()}</a>
             {else}
